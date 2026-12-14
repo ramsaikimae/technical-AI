@@ -1,0 +1,2 @@
+# technical-AI
+project report
