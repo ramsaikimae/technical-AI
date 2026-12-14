@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake News Detection System — App Conversion Guide</title>
+<style>
+:root{--ink:#172033;--muted:#596579;--line:#dce3ee;--bg:#f4f7fb;--card:#fff;--blue:#315efb;--teal:#087f8c;--code:#101827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(130deg,#14213d,#244f9e);color:#fff;padding:52px 22px}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}header p{max-width:720px;color:#dce7ff}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 14px}h2{margin-top:42px;font-size:1.65rem}h3{margin-top:24px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.78rem;font-weight:700;color:#a9c4ff}
+main{padding:28px 0 60px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 5px 18px #1720330a}
+.notice{border-left:4px solid var(--teal);background:#eaf8f8;padding:14px 18px;border-radius:8px;margin:20px 0}
+.warning{border-left-color:#d58a16;background:#fff7e8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.pill{display:inline-block;background:#eaf0ff;color:#2448bd;padding:4px 10px;border-radius:999px;font-size:.82rem;font-weight:700}
+code{background:#eef1f6;padding:2px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+pre{background:var(--code);color:#e8eef9;padding:16px;border-radius:10px;overflow:auto;font-size:.9rem;line-height:1.5}
+a{color:#244fce}li{margin:7px 0}.step{font-weight:750;color:var(--blue)}.small{color:var(--muted);font-size:.92rem}
+table{border-collapse:collapse;width:100%;margin:14px 0;background:white}th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{background:#edf2fa}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:600px){header{padding:38px 0}.card{padding:17px}table{font-size:.88rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Project implementation guide</div>
+<h1>Convert the Fake News Detection System into an App</h1>
+<p>A practical guide for turning the existing Flask-based TruthLens web project into an Android app, a Windows desktop app, or both.</p>
+<span class="pill">Flask · Python · HTML · Tailwind CSS</span>
+</div></header>
+<main class="wrap">
+<div class="notice"><strong>Starting point:</strong> This guide assumes you have the Flask starter project containing <code>app.py</code>, <code>templates/index.html</code>, <code>static/css/style.css</code>, <code>static/js/app.js</code>, and <code>requirements.txt</code>.</div>
+<div class="notice warning"><strong>Important:</strong> The starter project does not include a trained machine-learning model. Before real predictions can work, add a compatible model in the <code>models/</code> folder and test its label mapping. A demo interface is not evidence that a news claim has been fact-checked.</div>
+
+<h2>1. Understand the app structure</h2>
+<div class="card">
+<pre>fake_news_detection/
+├── app.py
+├── requirements.txt
+├── templates/
+│   └── index.html
+├── static/
+│   ├── css/style.css
+│   └── js/app.js
+└── models/
+    ├── model.pkl
+    └── vectorizer.pkl   (if required by your model)</pre>
+<p>The browser interface sends the submitted news text to Flask using the <code>/predict</code> endpoint. Flask preprocesses the input as required by your implementation, calls the model, and returns a result to the interface.</p>
+</div>
+
+<h2>2. Prepare and test the Flask website</h2>
+<div class="card">
+<ol>
+<li><span class="step">Install Python.</span> Use a supported Python 3 version and open a terminal in the project folder.</li>
+<li><span class="step">Create a virtual environment.</span></li>
+</ol>
+<pre>python -m venv venv</pre>
+<p>Activate it:</p>
+<pre># Windows
+venv\\Scripts\\activate
+
+# macOS / Linux
+source venv/bin/activate</pre>
+<ol start="3">
+<li><span class="step">Install dependencies.</span></li>
+</ol>
+<pre>pip install -r requirements.txt</pre>
+<ol start="4">
+<li><span class="step">Add the trained model.</span> Put the model file(s) in <code>models/</code>. Confirm that the saved model format matches the loading code in <code>app.py</code>.</li>
+<li><span class="step">Run Flask.</span></li>
+</ol>
+<pre>python app.py</pre>
+<p>Open the local address printed by Flask (commonly <code>http://127.0.0.1:5000</code>) in a browser. Test empty input, ordinary text, long text, and both model classes. Check the terminal for errors.</p>
+</div>
+
+<h2>3. Option A — Make an Android app</h2>
+<div class="card">
+<p><span class="pill">Recommended architecture</span></p>
+<p>For a first Android release, keep the Python/Flask model running as a web service and make an Android app that displays the web interface. The Android app can use a WebView to load the deployed HTTPS website.</p>
+<h3>Step-by-step</h3>
+<ol>
+<li>Deploy the Flask application to a server that supports Python. Configure production hosting and an HTTPS address; do not expose Flask's development server to the public internet.</li>
+<li>Test the deployed site and its <code>/predict</code> endpoint from a normal mobile browser.</li>
+<li>Install Android Studio and create a new Android project using Kotlin.</li>
+<li>Add a WebView to the app layout and load your deployed HTTPS URL.</li>
+<li>Enable JavaScript only if your frontend requires it. Add appropriate network permissions and handle loading failures and navigation safely.</li>
+<li>Test on an emulator and a physical Android device, including slow or interrupted network connections.</li>
+<li>Build a signed Android App Bundle (AAB) or APK using Android Studio when ready to distribute.</li>
+</ol>
+<h3>Minimal WebView layout example</h3>
+<pre>&lt;WebView
+    android:id="@+id/webView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" /&gt;</pre>
+<h3>Minimal Kotlin example</h3>
+<pre>val webView = findViewById&lt;WebView&gt;(R.id.webView)
+webView.settings.javaScriptEnabled = true
+webView.webViewClient = WebViewClient()
+webView.loadUrl("https://YOUR-DEPLOYED-SITE.example")</pre>
+<p class="small">Replace the example URL with your own HTTPS deployment address. The snippet is illustrative; add lifecycle handling, secure navigation rules, and suitable error states before release.</p>
+</div>
+<div class="notice warning"><strong>Offline Android option:</strong> Bundling the Python model and Flask server directly inside Android is a substantially more complex approach. A WebView wrapper around a hosted Flask service is simpler, but it requires an internet connection. If offline predictions are a requirement, consider converting the trained model to a mobile-compatible format and implementing inference natively.</div>
+
+<h2>4. Option B — Make a Windows desktop app</h2>
+<div class="card">
+<p>A practical Python-friendly option is <strong>pywebview</strong>, which displays a web interface in a desktop window. The Flask service can run locally on the same computer, so prediction requests do not need to leave the device.</p>
+<h3>Basic approach</h3>
+<ol>
+<li>Install pywebview in the project's virtual environment:</li>
+</ol>
+<pre>pip install pywebview</pre>
+<ol start="2">
+<li>Refactor the Flask startup so the app can be started in a background thread or another managed process.</li>
+<li>Start the local Flask server bound to <code>127.0.0.1</code>, then open its local URL in a pywebview window.</li>
+<li>Test startup timing, shutdown behavior, port conflicts, and model-file paths.</li>
+<li>Package the launcher and required Python dependencies with PyInstaller.</li>
+</ol>
+<h3>Illustrative launcher pattern</h3>
+<pre>import threading
+import time
+import webview
+from app import app
+
+def run_server():
+    app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
+
+threading.Thread(target=run_server, daemon=True).start()
+time.sleep(1)
+webview.create_window(
+    "TruthLens — Fake News Detection",
+    "http://127.0.0.1:5000",
+    width=1200,
+    height=800
+)
+webview.start()</pre>
+<p class="small">Adapt the imports to your Flask project. A fixed sleep is only a simple demonstration; a production launcher should wait until the local server is ready and handle startup errors.</p>
+<h3>Package it for Windows</h3>
+<pre>pip install pyinstaller
+pyinstaller --name TruthLens --onedir launcher.py</pre>
+<p>Include the templates, static assets, model files, and any required runtime data in the packaged application. PyInstaller data-file options and paths must be configured for your actual folder structure. Test the packaged build on a clean Windows machine.</p>
+</div>
+
+<h2>5. Android vs desktop</h2>
+<div class="card">
+<table>
+<thead><tr><th>Factor</th><th>Android WebView app</th><th>Windows desktop app</th></tr></thead>
+<tbody>
+<tr><td>Python model location</td><td>Usually hosted on a server</td><td>Can run locally on the PC</td></tr>
+<tr><td>Internet</td><td>Required for hosted backend</td><td>Can work offline if model and dependencies are bundled</td></tr>
+<tr><td>Main tools</td><td>Android Studio, Kotlin, WebView</td><td>Python, pywebview, PyInstaller</td></tr>
+<tr><td>Output</td><td>APK or AAB</td><td>Packaged Windows application</td></tr>
+<tr><td>Complexity</td><td>Moderate</td><td>Moderate</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>6. Final testing checklist</h2>
+<div class="card">
+<ul>
+<li>☐ The app opens and displays correctly on the target screen size.</li>
+<li>☐ The prediction endpoint responds correctly.</li>
+<li>☐ The trained model and vectorizer load successfully.</li>
+<li>☐ The model's class labels are mapped to the correct displayed results.</li>
+<li>☐ Empty, very long, and unexpected inputs are handled safely.</li>
+<li>☐ Network errors or backend failures show a useful message.</li>
+<li>☐ No secret keys, debug mode, or development server settings are shipped.</li>
+<li>☐ The app explains that its output is a model prediction, not a definitive fact-check.</li>
+<li>☐ The packaged app is tested on a clean target device.</li>
+</ul>
+</div>
+
+<h2>7. Useful official documentation</h2>
+<div class="card">
+<ul>
+<li><a href="https://flask.palletsprojects.com/" target="_blank" rel="noopener">Flask documentation</a> — application setup and deployment.</li>
+<li><a href="https://developer.android.com/develop/ui/views/layout/webapps/webview" target="_blank" rel="noopener">Android WebView documentation</a> — displaying web content in an Android app.</li>
+<li><a href="https://pywebview.flowrl.com/" target="_blank" rel="noopener">pywebview documentation</a> — creating desktop windows for web interfaces.</li>
+<li><a href="https://pyinstaller.org/" target="_blank" rel="noopener">PyInstaller documentation</a> — packaging Python applications.</li>
+</ul>
+</div>
+
+<footer><div class="wrap">Fake News Detection System — App Conversion Guide<br><span class="small">Prepared as a project implementation guide. Adapt commands, paths, hosting, and packaging settings to the actual project files and deployment environment.</span></div></footer>
+</main>
+</body>
+</html>
