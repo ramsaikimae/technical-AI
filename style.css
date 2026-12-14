@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+/*
+  Fake News Detection System
+  Tailwind CSS v4 stylesheet
+
+  Usage:
+  - Import this file from your app entry point.
+  - Use the component classes below alongside normal Tailwind utilities.
+  - The stylesheet provides visual styling only; connect form submission,
+    model predictions, confidence calibration and verification links in your app.
+*/
+
+@theme {
+  --font-sans: "Inter", "ui-sans-serif", "system-ui", sans-serif;
+
+  --color-ink: #172033;
+  --color-muted: #64748b;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-success-50: #ecfdf5;
+  --color-success-700: #047857;
+  --color-warning-50: #fffbeb;
+  --color-warning-700: #b45309;
+  --color-danger-50: #fef2f2;
+  --color-danger-700: #b91c1c;
+
+  --radius-panel: 1.25rem;
+  --shadow-panel: 0 18px 50px -24px rgb(15 23 42 / 22%);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #f8fafc;
+  }
+
+  html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+      radial-gradient(ellipse at 10% 0%, rgb(219 234 254 / 55%), transparent 34rem),
+      #f8fafc;
+    color: var(--color-ink);
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: #bfdbfe;
+    color: #172033;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(59 130 246 / 55%);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Page structure */
+  .app-shell {
+    @apply min-h-screen px-4 py-8 sm:px-6 lg:px-8;
+  }
+
+  .app-container {
+    @apply mx-auto w-full max-w-5xl;
+  }
+
+  .site-header {
+    @apply mb-10 flex flex-col gap-5 border-b border-slate-200/80 pb-6 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .brand-lockup {
+    @apply flex items-center gap-3;
+  }
+
+  .brand-mark {
+    @apply grid size-12 shrink-0 place-items-center rounded-2xl bg-blue-600 text-xl font-bold text-white shadow-lg shadow-blue-600/20;
+  }
+
+  .brand-title {
+    @apply text-lg font-bold tracking-tight text-slate-950;
+  }
+
+  .brand-subtitle {
+    @apply mt-0.5 text-sm text-slate-500;
+  }
+
+  .header-note {
+    @apply inline-flex items-center gap-2 self-start rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 sm:self-center;
+  }
+
+  .hero {
+    @apply mx-auto mb-8 max-w-3xl text-center;
+  }
+
+  .hero-eyebrow {
+    @apply mb-3 inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-blue-700;
+  }
+
+  .hero-title {
+    @apply text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl;
+  }
+
+  .hero-description {
+    @apply mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg;
+  }
+
+  /* Main panels */
+  .panel {
+    @apply rounded-panel border border-slate-200/80 bg-white p-5 shadow-panel sm:p-8;
+  }
+
+  .panel + .panel {
+    @apply mt-6;
+  }
+
+  .panel-heading {
+    @apply text-xl font-bold tracking-tight text-slate-900;
+  }
+
+  .panel-description {
+    @apply mt-1.5 text-sm leading-6 text-slate-500;
+  }
+
+  .section-label {
+    @apply mb-2 block text-sm font-semibold text-slate-800;
+  }
+
+  .optional-label {
+    @apply ml-1 text-xs font-normal text-slate-400;
+  }
+
+  /* Analysis form */
+  .analysis-form {
+    @apply space-y-6;
+  }
+
+  .field-group {
+    @apply space-y-2;
+  }
+
+  .text-field,
+  .url-field {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 hover:border-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10;
+  }
+
+  .article-field {
+    @apply min-h-52 resize-y leading-6;
+  }
+
+  .field-hint {
+    @apply flex flex-col gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .field-error {
+    @apply text-sm font-medium text-red-700;
+  }
+
+  .field-error[hidden] {
+    display: none;
+  }
+
+  .form-actions {
+    @apply flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-end;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    @apply outline-none ring-4 ring-blue-500/20;
+  }
+
+  /* Status and results */
+  .result-panel {
+    @apply overflow-hidden rounded-panel border bg-white shadow-panel;
+  }
+
+  .result-header {
+    @apply flex flex-col gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7;
+  }
+
+  .result-title {
+    @apply text-lg font-bold text-slate-900;
+  }
+
+  .result-body {
+    @apply space-y-6 p-5 sm:p-7;
+  }
+
+  .status-badge {
+    @apply inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold;
+  }
+
+  .status-badge--reliable {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200;
+  }
+
+  .status-badge--suspicious {
+    @apply bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200;
+  }
+
+  .status-badge--review {
+    @apply bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200;
+  }
+
+  .status-dot {
+    @apply size-2 rounded-full bg-current;
+  }
+
+  .result-grid {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .result-card {
+    @apply rounded-xl border border-slate-200 bg-slate-50/80 p-4;
+  }
+
+  .result-card-label {
+    @apply text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  .result-card-value {
+    @apply mt-2 text-base font-bold text-slate-900;
+  }
+
+  .confidence-track {
+    @apply mt-3 h-2 overflow-hidden rounded-full bg-slate-200;
+  }
+
+  .confidence-fill {
+    @apply h-full rounded-full bg-blue-600 transition-[width] duration-500;
+    width: var(--confidence, 0%);
+  }
+
+  .signal-list {
+    @apply mt-3 space-y-2;
+  }
+
+  .signal-item {
+    @apply flex items-start gap-2 text-sm leading-6 text-slate-700;
+  }
+
+  .signal-icon {
+    @apply mt-1 size-4 shrink-0 text-blue-600;
+  }
+
+  .verification-box {
+    @apply rounded-xl border border-blue-200 bg-blue-50/70 p-5;
+  }
+
+  .verification-title {
+    @apply text-sm font-bold text-blue-950;
+  }
+
+  .verification-list {
+    @apply mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-blue-900;
+  }
+
+  .verification-link {
+    @apply font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:text-blue-900;
+  }
+
+  .disclaimer {
+    @apply rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900;
+  }
+
+  /* Loading, empty and error states */
+  .loading-state {
+    @apply flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-sm font-medium text-slate-600;
+  }
+
+  .loading-spinner {
+    @apply size-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600;
+  }
+
+  .empty-state {
+    @apply rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center;
+  }
+
+  .empty-state-title {
+    @apply text-sm font-semibold text-slate-800;
+  }
+
+  .empty-state-description {
+    @apply mt-1 text-sm leading-6 text-slate-500;
+  }
+
+  .error-banner {
+    @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800;
+  }
+
+  .success-banner {
+    @apply rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800;
+  }
+
+  /* Supporting information and footer */
+  .info-grid {
+    @apply mt-6 grid gap-4 md:grid-cols-3;
+  }
+
+  .info-card {
+    @apply rounded-xl border border-slate-200 bg-white p-5;
+  }
+
+  .info-card-title {
+    @apply text-sm font-bold text-slate-900;
+  }
+
+  .info-card-text {
+    @apply mt-2 text-sm leading-6 text-slate-600;
+  }
+
+  .site-footer {
+    @apply mx-auto mt-10 max-w-5xl border-t border-slate-200 px-2 py-6 text-center text-xs leading-5 text-slate-500;
+  }
+
+  .sr-only-focusable:not(:focus):not(:active) {
+    @apply sr-only;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
